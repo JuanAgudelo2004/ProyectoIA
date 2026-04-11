@@ -29,7 +29,7 @@ def bfs(start, goal):
                     
                     puzzle = Puzzle(initial_puzzle_state)
                     a_star = AStarSearch(puzzle)
-                    solved, solution_path = a_star.solve_from_state(initial_puzzle_state)
+                    solved, solution_path = a_star.search(initial_puzzle_state)
                     
                     if solved:
                         print(f"Nodo {neighbor.name} DESBLOQUEADO tras resolver el puzzle!")
