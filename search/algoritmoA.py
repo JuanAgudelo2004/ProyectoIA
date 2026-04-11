@@ -6,11 +6,10 @@ class AStarSearch:
     
     def search(self, start_state):
         """Ejecuta A* desde el estado inicial"""
-        print("\n🧩 --- INICIANDO A* PARA RESOLVER PUZZLE ---")
+        print("\n--- INICIANDO A* PARA RESOLVER PUZZLE ---")
         print("Estado inicial del puzzle:")
         self.puzzle.print_state(start_state)
         
-        # Priority queue: (f_score, counter, state, path)
         counter = 0
         open_set = [(0, counter, start_state, [start_state])]
         heapq.heapify(open_set)
@@ -28,7 +27,7 @@ class AStarSearch:
                 print(f"  Nodos expandidos: {nodes_expanded}")
             
             if self.puzzle.is_goal(current_state):
-                print(f"\n✅ PUZZLE RESUELTO!")
+                print(f"\nPUZZLE RESUELTO!")
                 print(f"  Nodos expandidos: {nodes_expanded}")
                 print(f"  Longitud del camino: {len(path) - 1} movimientos")
                 print("Secuencia de movimientos:")
@@ -56,9 +55,5 @@ class AStarSearch:
                     new_path = path + [neighbor_state]
                     heapq.heappush(open_set, (f, counter, neighbor_state, new_path))
         
-        print("\n❌ No se encontró solución para el puzzle")
+        print("\nNo se encontró solución para el puzzle")
         return False, None
-    
-    def solve_from_state(self, state):
-        """Método wrapper para resolver desde un estado dado"""
-        return self.search(state)

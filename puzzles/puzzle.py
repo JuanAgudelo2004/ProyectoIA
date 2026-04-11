@@ -6,7 +6,7 @@ class Puzzle:
         if goal_state:
             self.goal_state = goal_state
         else:
-            # Estado meta por defecto: 1,2,3,4,5,6,7,8,0
+            # Estado meta: 1,2,3,4,5,6,7,8,0
             self.goal_state = tuple(list(range(1, self.size * self.size)) + [0])
     
     def get_neighbors(self, state):
@@ -35,7 +35,7 @@ class Puzzle:
         return neighbors
     
     def heuristic(self, state):
-        """Heurística: distancia Manhattan"""
+        #Heurística: distancia Manhattan
         distance = 0
         for i, value in enumerate(state):
             if value != 0:

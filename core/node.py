@@ -3,7 +3,7 @@ class Node:
         self.name = name
         self.locked = locked
         self.neighbors = {}
-        self.puzzle = None  # luego lo usaremos
+        self.puzzle = None
 
     def add_neighbor(self, node, cost):
         self.neighbors[node] = cost
