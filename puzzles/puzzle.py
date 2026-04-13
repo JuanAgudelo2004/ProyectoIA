@@ -1,57 +1,80 @@
-class Puzzle:
-    def __init__(self, initial_state, goal_state=None):
-        self.state = initial_state
-        self.size = int(len(initial_state) ** 0.5)
-        
-        if goal_state:
-            self.goal_state = goal_state
-        else:
-            # Estado meta: 1,2,3,4,5,6,7,8,0
-            self.goal_state = tuple(list(range(1, self.size * self.size)) + [0])
-    
-    def get_neighbors(self, state):
-        """Genera los estados vecinos moviendo el espacio vacío (0)"""
-        neighbors = []
-        blank_index = state.index(0)
-        row = blank_index // self.size
-        col = blank_index % self.size
-        
-        # Movimientos posibles: arriba, abajo, izquierda, derecha
-        moves = [
-            (-1, 0, "arriba"),
-            (1, 0, "abajo"),
-            (0, -1, "izquierda"),
-            (0, 1, "derecha")
-        ]
-        
-        for dr, dc, direction in moves:
-            new_row, new_col = row + dr, col + dc
-            if 0 <= new_row < self.size and 0 <= new_col < self.size:
-                new_index = new_row * self.size + new_col
-                new_state = list(state)
-                new_state[blank_index], new_state[new_index] = new_state[new_index], new_state[blank_index]
-                neighbors.append((tuple(new_state), 1, direction))  # costo 1 por movimiento
-        
-        return neighbors
-    
-    def heuristic(self, state):
-        #Heurística: distancia Manhattan
-        distance = 0
-        for i, value in enumerate(state):
-            if value != 0:
-                current_row = i // self.size
-                current_col = i % self.size
-                goal_index = self.goal_state.index(value)
-                goal_row = goal_index // self.size
-                goal_col = goal_index % self.size
-                distance += abs(current_row - goal_row) + abs(current_col - goal_col)
-        return distance
-    
-    def is_goal(self, state):
-        return state == self.goal_state
-    
-    def print_state(self, state):
-        for i in range(0, len(state), self.size):
-            row = state[i:i+self.size]
-            print(" ".join(str(x) if x != 0 else " " for x in row))
-        print()
+import heapq
+
+def manhattan(state, goal, size=3):
+    #Calcula la distancia Manhattan entre state y goal
+    d = 0
+    for i, v in enumerate(state):
+        if v != 0:
+            gi = goal.index(v)
+            d += abs(i // size - gi // size) + abs(i % size - gi % size)
+    return d
+
+def puzzle_neighbors(state, size=3):
+    #Genera los estados vecinos moviendo el espacio vacío
+    blank = state.index(0)
+    r, c = divmod(blank, size)
+    moves = [(-1, 0, "arriba"), (1, 0, "abajo"), (0, -1, "izq"), (0, 1, "der")]
+    result = []
+    for dr, dc, name in moves:
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < size and 0 <= nc < size:
+            ni = nr * size + nc
+            ns = list(state)
+            ns[blank], ns[ni] = ns[ni], ns[blank]
+            result.append((tuple(ns), name))
+    return result
+
+def solve_astar(initial, goal):
+    #Retorna lista de pasos A* para animación
+    steps = []
+    goal_t = tuple(goal)
+    open_heap = [(manhattan(initial, goal_t), 0, initial, [initial])]
+    closed = set()
+    g = {initial: 0}
+    expanded = 0
+
+    while open_heap and expanded < 5000:
+        f, cost, state, path = heapq.heappop(open_heap)
+        if state in closed:
+            continue
+        closed.add(state)
+        expanded += 1
+
+        prev = path[-2] if len(path) > 1 else None
+        steps.append({
+            "type": "astar-expand",
+            "state": state,
+            "prev": prev,
+            "expanded": expanded,
+            "cost": cost,
+            "msg": f"A* expande (g={cost}, h={manhattan(state, goal_t)})",
+        })
+
+        if state == goal_t:
+            steps.append({
+                "type": "astar-solved",
+                "state": state,
+                "prev": prev,
+                "expanded": expanded,
+                "cost": cost,
+                "msg": f"¡Puzzle resuelto! {cost} movimientos, {expanded} nodos expandidos",
+            })
+            return steps, True
+
+        for ns, direction in puzzle_neighbors(state):
+            if ns in closed:
+                continue
+            ng = cost + 1
+            if ns not in g or ng < g[ns]:
+                g[ns] = ng
+                heapq.heappush(open_heap, (ng + manhattan(ns, goal_t), ng, ns, path + [ns]))
+
+    steps.append({
+        "type": "astar-fail",
+        "state": initial,
+        "prev": None,
+        "expanded": expanded,
+        "cost": 0,
+        "msg": "No se encontró solución"
+    })
+    return steps, False
